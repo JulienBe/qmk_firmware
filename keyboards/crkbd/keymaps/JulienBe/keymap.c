@@ -30,14 +30,15 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [0] = LAYOUT_split_3x6_3(
-  //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+  //,--------------l    ---------------------------------------.                    ,-----------------------------------------------------.
        KC_TAB,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,   KC_P,  KC_BSPC,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      KC_LCTL,     M_A,     M_S,     M_D,     M_F,    KC_G,                         KC_H,     M_J,     M_K,     M_L,   M_CLN, KC_QUOT,
+  //    KC_LCTL,     M_A,     M_S,     M_D,     M_F,    KC_G,                         KC_H,     M_J,     M_K,     M_L,   M_CLN, KC_QUOT,
+      KC_LCTL,    KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                         KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN, KC_QUOT,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
       KC_LSFT,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_COMM,  KC_DOT, KC_SLSH,  KC_ESC,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                          KC_LGUI,   TT(1),  KC_SPC,     KC_ENT,   TT(2), KC_DEL
+                                          KC_LGUI,   TT(1),  KC_SPC,     KC_ENT,   TT(2), KC_LALT
                                       //`--------------------------'  `--------------------------'
 
   ),
@@ -46,9 +47,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //,-----------------------------------------------------.                    ,-----------------------------------------------------.
        KC_TAB,    KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                         KC_6,    KC_7,    KC_8,    KC_9,    KC_0, KC_BSPC,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-       KC_DOT, KC_PGDN,   KC_UP, KC_PGUP, XXXXXXX, XXXXXXX,                      KC_LCTL, XXXXXXX, MS_BTN2,   MS_UP, MS_BTN1,  KC_DOT,                     
+      XXXXXXX,  KC_DOT, KC_PGDN,   KC_UP, KC_PGUP, XXXXXXX,                      KC_LCTL, XXXXXXX, MS_BTN2,   MS_UP, MS_BTN1,  KC_DOT,
   //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      XXXXXXX, KC_HOME, KC_LEFT, KC_DOWN,KC_RIGHT,  KC_END,                      KC_LSFT, MS_LEFT, MS_DOWN, MS_RGHT, XXXXXXX, XXXXXXX,                      
+KC_PRINT_SCREEN,KC_HOME, KC_LEFT, KC_DOWN,KC_RIGHT,  KC_END,                      KC_LSFT, MS_LEFT, MS_DOWN, MS_RGHT, XXXXXXX, XXXXXXX,
   //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                           KC_LGUI, _______,  KC_SPC,     KC_ENT,   TT(3), KC_DEL
                                       //`--------------------------'  `--------------------------'
@@ -87,54 +88,3 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
   [3] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT), ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(KC_RGHT, KC_LEFT), },
 };
 #endif
-
-
-// Helper to check if this is the master side
-bool is_keyboard_master(void) {
-    return is_keyboard_master();
-}
-
-#ifdef OLED_ENABLE
-#    include "quantum.h"
-#endif
-#include <stdio.h>
-#include <stdbool.h>
-#include <stdint.h>
-
-// Helper to get time as string (24h format)
-void get_time_string(char *buf, size_t bufsize) {
-    uint32_t now = timer_read32() / 1000; // seconds since power on
-    uint32_t seconds = now % 60;
-    uint32_t minutes = (now / 60) % 60;
-    uint32_t hours = (now / 3600) % 24;
-    snprintf(buf, bufsize, "%02lu:%02lu:%02lu", hours, minutes, seconds);
-}
-
-#ifdef OLED_ENABLE
-bool oled_task_user(void) {
-    if (is_keyboard_master()) {
-        oled_write_ln("Layer:", false);
-        switch (get_highest_layer(layer_state)) {
-            case 0:
-                oled_write_ln("Base", false);
-                break;
-            case 1:
-                oled_write_ln("Nav", false);
-                break;
-            case 2:
-                oled_write_ln("Sym", false);
-                break;
-            case 3:
-                oled_write_ln("Fn", false);
-                break;
-            default:
-                oled_write_ln("Undef", false);
-        }
-    } else {
-        char timebuf[9];
-        get_time_string(timebuf, sizeof(timebuf));
-        oled_write_ln("Time:", false);
-        oled_write_ln(timebuf, false);
-    }
-    return false;
-}
